@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#3b82f6">
+  <meta name="description" content="Меню для похудения 1600 ккал с рецептами, дневником и калькулятором КБЖУ">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Меню 1600">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <title>Меню для похудения 1600 ккал</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#f0f4f8;--card:#ffffff;--primary:#3b82f6;--primary-dark:#2563eb;--accent:#10b981;--text:#1e293b;--muted:#64748b;--shadow:0 4px 20px rgba(0,0,0,0.08);--radius:16px;--transition:all 0.3s ease}
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Inter',system-ui,sans-serif;background: radial-gradient(circle, #0e0594 23%, #041439 41%, #012941 60%, #2b0349 89%);color:var(--text);line-height:1.6;padding:1.5rem;padding-bottom:80px}
+    .container{max-width:1200px;margin:0 auto}
+    header{text-align:center;padding:2rem;margin-bottom:2rem;background: radial-gradient(circle, #00c9ff 0%, #92fe9d 100%);;border-radius:var(--radius);box-shadow:var(--shadow)}
+    header h1{font-size:2.2rem;font-weight:800;background: radial-gradient(circle, #ff9966 0%, #ff5e62 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:0.4rem}
+    header p{color:var(--muted);font-size:1.05rem}
+    .week-nav{display:flex;gap:0.6rem;justify-content:center;flex-wrap:wrap;margin-bottom:2rem;position:sticky;top:10px;z-index:100;padding:0.5rem 0;background: radial-gradient(circle, #00c9ff 1%, #92fe9d 79%);border-radius:12px}
+    .week-btn{background:var(--card);border:2px solid var(--primary);color:var(--primary);padding:0.7rem 1rem;border-radius:50px;font-weight:600;cursor:pointer;transition:var(--transition);font-size:0.9rem;box-shadow:0 2px 8px rgba(59,130,246,0.15)}
+    .week-btn:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(59,130,246,0.3)}
+    .week-btn.active{background:linear-gradient(135deg,var(--primary),var(--accent));color:white;border-color:transparent}
+    .week-content{display:none;animation:fade 0.4s ease}
+    .week-content.active{display:block}
+    @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1}}
+    .days-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.5rem}
+    .day-card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:1.5rem;border-top:5px solid var(--primary)}
+    .day-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.2rem;padding-bottom:0.8rem;border-bottom:1px solid #e2e8f0}
+    .day-title{font-size:1.4rem;font-weight:700;color:var(--primary-dark)}
+    .day-cal{background:#ecfdf5;color:#047857;padding:0.4rem 0.8rem;border-radius:20px;font-weight:600;font-size:0.9rem}
+    .meal{margin-bottom:1.2rem;padding:1rem;background:#f8fafc;border-radius:12px;border-left:4px solid var(--accent)}
+    .meal:last-child{margin-bottom:0}
+    .meal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:0.6rem;flex-wrap:wrap;gap:0.4rem}
+    .meal-name{font-weight:700;color:var(--text);font-size:1.05rem}
+    .kbzhu{display:flex;gap:0.3rem}
+    .kbzhu span{padding:0.2rem 0.5rem;border-radius:6px;font-size:0.8rem;font-weight:600}
+    .k{background:#fef3c7;color:#92400e}.b{background:#dbeafe;color:#1e40af}.z{background:#fecaca;color:#991b1b}.u{background:#ddd6fe;color:#5b21b6}
+    .recipe-block{margin-top:0.6rem}
+    .ing-title,.step-title{font-weight:600;color:var(--primary-dark);margin-bottom:0.4rem;font-size:0.95rem}
+    .ingredients ul{list-style:none;padding-left:0;font-size:0.9rem;color:var(--muted)}
+    .ingredients li::before{content:"•";color:var(--accent);margin-right:0.4rem;font-weight:bold}
+    .ingredients li{margin-bottom:0.2rem}
+    .steps ol{padding-left:1.2rem;font-size:0.9rem;color:var(--text)}
+    .steps li{margin-bottom:0.4rem;padding-left:0.3rem}
+    .steps li::marker{color:var(--primary);font-weight:700}
+    .extras{margin-top:2.5rem;background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:2rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:2rem}
+    .extras h3{font-size:1.2rem;color:var(--primary-dark);margin-bottom:0.8rem}
+    .extras ul{padding-left:1.2rem;color:var(--muted)}
+    .extras li{margin-bottom:0.4rem}
+    footer{text-align:center;margin-top:2.5rem;color:var(--muted);font-size:0.9rem;padding-bottom:2rem}
+    .diary-container,.calc-container{padding:0.5rem}
+    .diary-form,.calc-section{background:#fff;padding:1.5rem;border-radius:12px;margin-bottom:1.5rem;box-shadow:var(--shadow)}
+    .form-group{margin-bottom:1rem}
+    .form-group label{display:block;margin-bottom:0.4rem;font-weight:600;font-size:0.95rem;color:var(--text)}
+    .form-group input,.form-group textarea,.form-group select{width:100%;padding:0.8rem;border:1px solid #e2e8f0;border-radius:8px;font-size:1rem;background:#f8fafc;transition:border 0.2s;font-family:inherit}
+    .form-group input:focus,.form-group textarea:focus,.form-group select:focus{outline:none;border-color:var(--primary);background:#fff}
+    .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:0.8rem}
+    .save-btn{width:100%;padding:1rem;background:linear-gradient(135deg,var(--primary),var(--accent));color:white;border:none;border-radius:10px;font-weight:600;cursor:pointer;font-size:1rem;margin-top:0.5rem;transition:transform 0.2s}
+    .save-btn:active{transform:scale(0.98)}
+    .history-section{background:#fff;padding:1.5rem;border-radius:12px;box-shadow:var(--shadow)}
+    .history-list{max-height:400px;overflow-y:auto;margin-bottom:1rem}
+    .history-item{padding:0.9rem 0.5rem;border-bottom:1px solid #f1f5f9;display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;font-size:0.9rem}
+    .history-item:last-child{border-bottom:none}
+    .history-actions{display:flex;gap:0.8rem;flex-wrap:wrap}
+    .action-btn{flex:1;min-width:120px;padding:0.8rem;border:1px solid #e2e8f0;background:#f8fafc;border-radius:8px;cursor:pointer;font-weight:500;transition:all 0.2s}
+    .action-btn:hover{background:#e2e8f0}
+    .action-btn.danger{color:#dc2626;border-color:#fecaca}
+    .action-btn.danger:hover{background:#fee2e2}
+    .delete-entry{background:none;border:none;color:#ef4444;cursor:pointer;font-size:1.2rem;padding:0.3rem;opacity:0.7;transition:0.2s}
+    .delete-entry:hover{opacity:1}
+    .calc-title{font-size:1.3rem;font-weight:700;color:var(--primary-dark);margin-bottom:1rem;display:flex;align-items:center;gap:0.5rem}
+    .calc-result{background:linear-gradient(135deg,#dbeafe,#bfdbfe);padding:1.2rem;border-radius:10px;margin-top:1rem;text-align:center;font-weight:600}
+    .macro-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0.8rem;margin-top:1rem}
+    .macro-card{background:#f8fafc;padding:1rem;border-radius:10px;text-align:center;border:2px solid transparent}
+    .macro-card.protein{border-color:#3b82f6}.macro-card.fat{border-color:#f59e0b}.macro-card.carbs{border-color:#10b981}
+    .macro-value{font-size:1.5rem;font-weight:800;color:var(--text)}.macro-label{font-size:0.85rem;color:var(--muted);margin-top:0.3rem}
+    .formula-note{background:#fef3c7;padding:0.8rem;border-radius:8px;font-size:0.85rem;color:#92400e;margin-top:1rem}
+    #installBtn{position:fixed;bottom:20px;right:20px;background:linear-gradient(135deg,var(--primary),var(--accent));color:white;border:none;padding:0.8rem 1.2rem;border-radius:50px;font-weight:600;cursor:pointer;box-shadow:0 4px 15px rgba(59,130,246,0.4);display:none;z-index:1000}
+    @media(max-width:600px){header h1{font-size:1.7rem}.week-nav{gap:0.4rem;padding:0.3rem 0}.week-btn{padding:0.5rem 0.8rem;font-size:0.8rem}.days-grid{grid-template-columns:1fr}.meal{padding:0.8rem}body{padding:1rem}.macro-grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1> Сбалансированное меню на месяц</h1>
+      <p> Комфортное похудение | 1300~1500 ккал/день</p>
+    </header>
+
+    <nav class="week-nav">
+      <button class="week-btn active" data-week="1">📅 Неделя 1</button>
+      <button class="week-btn" data-week="2">📅 Неделя 2</button>
+      <button class="week-btn" data-week="3">📅 Неделя 3</button>
+      <button class="week-btn" data-week="4">📅 Неделя 4</button>
+      <button class="week-btn" data-week="diary">📊 Дневник</button>
+      <button class="week-btn" data-week="calculator">🧮 Калькулятор</button>
+    </nav>
+
+    <main id="menu-container">
+      <section class="week-content active" id="week-1"><div class="days-grid" id="days-w1"></div></section>
+      <section class="week-content" id="week-2"><div class="days-grid" id="days-w2"></div></section>
+      <section class="week-content" id="week-3"><div class="days-grid" id="days-w3"></div></section>
+      <section class="week-content" id="week-4"><div class="days-grid" id="days-w4"></div></section>
+      
+      <section class="week-content" id="week-diary">
+        <div class="diary-container">
+          <h2 class="day-title" style="margin-bottom:1rem;">📊 Дневник прогресса</h2>
+          <div class="diary-form">
+            <div class="form-group"><label>📅 Дата</label><input type="date" id="entryDate"></div>
+            <div class="form-grid">
+              <div class="form-group"><label>⚖️ Вес (кг)</label><input type="number" id="weight" step="0.1" placeholder="98.5"></div>
+              <div class="form-group"><label>📏 Талия (см)</label><input type="number" id="waist" step="0.1" placeholder="85"></div>
+              <div class="form-group"><label>🍑 Бёдра (см)</label><input type="number" id="hips" step="0.1" placeholder="105"></div>
+              <div class="form-group"><label>🔥 Ккал</label><input type="number" id="calories" placeholder="1450"></div>
+            </div>
+            <div class="form-grid">
+              <div class="form-group"><label>🌀 Живот (см)</label><input type="number" id="abdomen" step="0.1" placeholder="90"></div>
+              <div class="form-group"><label>🦵 Икры (см)</label><input type="number" id="calves" step="0.1" placeholder="38"></div>
+              <div class="form-group"><label>🫁 Грудь (см)</label><input type="number" id="chest" step="0.1" placeholder="95"></div>
+            </div>
+            <div class="form-group"><label>📝 Заметки</label><textarea id="notes" rows="2" placeholder="Самочувствие, активность, вода..."></textarea></div>
+            <button class="save-btn" onclick="saveEntry()">💾 Сохранить запись</button>
+          </div>
+          <div class="history-section">
+            <h3 style="margin-bottom:1rem;">📜 История записей</h3>
+            <div id="historyTable" class="history-list"></div>
+            <div class="history-actions">
+              <button class="action-btn" onclick="exportCSV()">📥 Экспорт CSV</button>
+              <button class="action-btn danger" onclick="clearHistory()">🗑️ Очистить всё</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      
+      <section class="week-content" id="week-calculator">
+        <div class="calc-container">
+          <h2 class="day-title" style="margin-bottom:1rem;">🧮 Калькулятор КБЖУ</h2>
+          <div class="calc-section">
+            <div class="calc-title">👤 Ваши параметры</div>
+            <div class="calc-grid form-grid">
+              <div class="form-group"><label>Пол</label><select id="calcGender"><option value="female">Женщина</option><option value="male">Мужчина</option></select></div>
+              <div class="form-group"><label>Возраст (лет)</label><input type="number" id="calcAge" value="55" min="18" max="100"></div>
+              <div class="form-group"><label>Рост (см)</label><input type="number" id="calcHeight" value="165" min="140" max="220"></div>
+              <div class="form-group"><label>Вес (кг)</label><input type="number" id="calcWeight" value="100" step="0.1" min="40" max="200"></div>
+            </div>
+            <div class="form-group"><label>🏃 Уровень активности</label><select id="calcActivity"><option value="1.2">Минимальный</option><option value="1.375" selected>Лёгкий</option><option value="1.55">Средний</option><option value="1.725">Высокий</option><option value="1.9">Экстремальный</option></select></div>
+            <button class="save-btn" onclick="calculateBMR()">🔢 Рассчитать норму</button>
+            <div id="calcResult" class="calc-result" style="display:none">
+              <div>Базальный метаболизм (BMR): <strong id="bmrValue">0</strong> ккал</div>
+              <div style="margin-top:0.5rem">Норма для поддержания: <strong id="tdeeValue">0</strong> ккал</div>
+              <div style="margin-top:0.5rem;color:#047857">Для похудения (~-400 ккал): <strong id="lossValue">0</strong> ккал/день</div>
+            </div>
+          </div>
+          <div class="calc-section">
+            <div class="calc-title">🥗 Распределение БЖУ</div>
+            <div class="form-group"><label>Целевая калорийность (ккал)</label><input type="number" id="targetCalories" value="1600" min="1000" max="3000"></div>
+            <button class="save-btn" onclick="calculateMacros()">📊 Рассчитать БЖУ</button>
+            <div id="macroResult" style="display:none">
+              <div class="macro-grid">
+                <div class="macro-card protein"><div class="macro-value" id="proteinValue">0</div><div class="macro-label">🥩 Белки (30%)</div><div style="font-size:0.8rem;color:#64748b;margin-top:0.3rem">= <span id="proteinKcal">0</span> ккал</div></div>
+                <div class="macro-card fat"><div class="macro-value" id="fatValue">0</div><div class="macro-label">🥑 Жиры (25%)</div><div style="font-size:0.8rem;color:#64748b;margin-top:0.3rem">= <span id="fatKcal">0</span> ккал</div></div>
+                <div class="macro-card carbs"><div class="macro-value" id="carbsValue">0</div><div class="macro-label">🍚 Углеводы (45%)</div><div style="font-size:0.8rem;color:#64748b;margin-top:0.3rem">= <span id="carbsKcal">0</span> ккал</div></div>
+              </div>
+              <div class="formula-note"><strong>📐 Формулы:</strong><br>Женщины: BMR = 10×вес + 6.25×рост − 5×возраст − 161<br>Мужчины: BMR = 10×вес + 6.25×рост − 5×возраст + 5<br>TDEE = BMR × активность<br>Белки (г) = (кал×0.30)÷4 | Жиры (г) = (кал×0.25)÷9 | Углеводы (г) = (кал×0.45)÷4</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div class="extras">
+      <div><h3>🛒 Основные покупки на неделю</h3><ul><li>Курица/индейка ~1.5 кг, говядина/рыба ~1 кг, яйца 20 шт</li><li>Творог 1.5 кг, кефир/йогурт 2 л, сыр лёгкий 200 г</li><li>Овощи: капуста, брокколи, кабачки, морковь, лук, зелень</li><li>Крупы: овсянка, гречка, бурый рис, киноа, перловка</li><li>Фрукты/ягоды: яблоки, груши, цитрусовые, ягоды замороженные</li></ul></div>
+      <div><h3>✅ Правила результата</h3><ul><li>💧 Вода 1.5–2 л/день. Последний приём за 3 ч до сна</li><li>🥩 Белок в каждый приём (25–40 г) для сохранения мышц</li><li>🚶‍♀️ Ходьба 40 мин/день + лёгкая растяжка</li><li>⚖️ Взвешивание 1 раз/неделю утром натощак</li><li>👨‍⚕️ Консультация врача при хронических заболеваниях</li></ul></div>
+    </div>
+    <footer>Меню адаптировано для женщин от 35 до 55+. Желаем здоровья и уверенности в каждом дне! 🌸<br> © 2026 Ятис В.В.</footer>
+  </div>
+
+  <button id="installBtn" onclick="installApp()">📥 Установить приложение</button>
+
+  <script>
+    const menuData={
+      w1:[{day:"Понедельник",cal:"1600 ккал",meals:[{type:"🌅 Завтрак",name:"Овсяная каша с ягодами и орехами",kcal:420,b:18,z:14,u:58,ing:["Овсяные хлопья долгой варки — 60 г","Молоко 1,5% — 150 мл","Вода — 100 мл","Ягоды замороженные — 100 г","Грецкие орехи — 15 г","Мёд — 10 г"],steps:["Смешайте молоко с водой, доведите до кипения.","Всыпьте овсянку, убавьте огонь, варите 10-12 мин, помешивая.","Добавьте ягоды, прогрейте 2 мин. Снимите с огня.","Выложите в тарелку, посыпьте орехами, полейте мёдом."]},{type:"🍎 Перекус",name:"Творог с зелёным яблоком",kcal:180,b:16,z:5,u:18,ing:["Творог 5% — 130 г","Яблоко зелёное — 150 г"],steps:["Яблоко вымойте, удалите сердцевину, нарежьте дольками.","Творог выложите в миску, разомните вилкой.","Подавайте вместе или перемешайте."]},{type:"🍽️ Обед",name:"Куриная грудка с гречкой и овощным салатом",kcal:550,b:42,z:16,u:52,ing:["Куриная грудка — 150 г","Гречка сухая — 60 г","Огурец — 100 г","Помидор — 100 г","Перец болгарский — 80 г","Оливковое масло — 10 г","Лимонный сок — 1 ч.л."],steps:["Грудку натрите специями, заверните в фольгу, запекайте 30 мин при 180°C.","Гречку промойте, залейте водой 1:2, варите под крышкой 15 мин.","Овощи нарежьте кубиками, смешайте.","Заправьте салат маслом и лимоном, посолите.","Подавайте курицу ломтиками с гречкой и салатом."]},{type:"🌙 Ужин",name:"Запечённая треска с брокколи",kcal:450,b:38,z:22,u:22,ing:["Филе трески — 180 г","Брокколи — 250 г","Лимон — ½ шт.","Оливковое масло — 10 г","Чеснок — 1 зубчик"],steps:["Рыбу посолите, поперчите, сбрызните лимоном.","Брокколи разберите на соцветия, чеснок измельчите.","Выложите рыбу и брокколи на противень, полейте маслом, посыпьте чесноком.","Запекайте 25 мин при 190°C. Подавайте горячим."]}]},
+      {day:"Вторник",cal:"1620 ккал",meals:[{type:"🌅 Завтрак",name:"Омлет с помидорами и шпинатом",kcal:410,b:24,z:20,u:32,ing:["Яйца — 2 шт.","Молоко 1,5% — 40 мл","Помидор — 100 г","Шпинат — 50 г","Хлеб ц/з — 60 г"],steps:["Взбейте яйца с молоком, солью и перцем.","Нарежьте помидор, порубите шпинат.","На сковороде с каплей масла обжарьте овощи 2 мин.","Залейте яичной смесью, накройте крышкой, томите 6-8 мин на слабом огне.","Подавайте с подсушенным хлебом."]},{type:"🍎 Перекус",name:"Груша с миндалём",kcal:160,b:4,z:9,u:16,ing:["Груша — 150 г","Миндаль — 15 г"],steps:["Грушу вымойте, нарежьте дольками.","Орехи слегка подсушите на сухой сковороде 3 мин.","Подавайте вместе."]},{type:"🍽️ Обед",name:"Борщ с фасолью и салатом",kcal:580,b:36,z:18,u:62,ing:["Свёкла — 150 г","Морковь — 100 г","Лук — 80 г","Капуста — 200 г","Картофель — 150 г","Фасоль консервированная — 100 г","Томатная паста — 20 г"],steps:["Натрите свёклу и морковь, нарежьте лук и капусту, кубиками картофель.","Обжарьте лук 2 мин, добавьте свёклу и морковь, тушите 5 мин с томатной пастой.","В кипящую воду опустите картофель, варите 10 мин.","Добавьте капусту, варите 5 мин, затем зажарку и фасоль.","Посолите, варите 10 мин до готовности. Подавайте с зеленью."]},{type:"🌙 Ужин",name:"Индейка с киноа и спаржей",kcal:470,b:40,z:18,u:32,ing:["Филе индейки — 150 г","Киноа сухая — 50 г","Спаржа — 200 г","Чеснок — 1 зубчик","Оливковое масло — 10 г"],steps:["Киноа промойте, залейте водой 1:2, варите 15 мин.","Индейку нарежьте полосками, спаржу очистите от жёстких концов.","Обжарьте индейку с чесноком 6 мин.","Добавьте спаржу, тушите под крышкой 5 мин.","Подавайте с киноа."]}]},
+      {day:"Среда",cal:"1610 ккал",meals:[{type:"🌅 Завтрак",name:"Творожная запеканка с ягодами",kcal:440,b:32,z:14,u:42,ing:["Творог 5% — 250 г","Яйцо — 1 шт.","Манка — 25 г","Ягоды — 120 г","Мёд — 15 г"],steps:["Творог взбейте блендером с яйцом, манкой и мёдом.","Аккуратно вмешайте ягоды.","Выложите в смазанную форму.","Запекайте 35 мин при 180°C до румяности."]},{type:"🍎 Перекус",name:"Морковные палочки с хумусом",kcal:140,b:5,z:8,u:12,ing:["Морковь — 150 г","Хумус — 40 г"],steps:["Морковь очистите, нарежьте соломкой.","Подавайте с хумусом для макания."]},{type:"🍽️ Обед",name:"Тушёная говядина с перловкой",kcal:570,b:36,z:18,u:58,ing:["Говядина постная — 130 г","Перловка сухая — 60 г","Капуста — 200 г","Лук — 60 г","Морковь — 60 г","Томатная паста — 15 г"],steps:["Говядину нарежьте кубиками, обжарьте 5 мин до корочки.","Добавьте лук и морковь, жарьте 3 мин, вмешайте томатную пасту.","Всыпьте промытую перловку и нашинкованную капусту.","Залейте водой, тушите под крышкой 45 мин до мягкости мяса."]},{type:"🌙 Ужин",name:"Баклажаны с тофу и томатами",kcal:460,b:28,z:24,u:32,ing:["Баклажан — 200 г","Тофу — 100 г","Помидоры — 150 г","Чеснок — 2 зубчика","Оливковое масло — 10 г","Базилик — 5 г"],steps:["Баклажан посолите, оставьте 15 мин, промойте, обсушите.","Нарежьте баклажан, тофу и помидоры кубиками.","Обжарьте баклажан 5 мин, добавьте тофу и чеснок на 2 мин.","Влейте томаты, тушите 8 мин под крышкой. Украсьте базиликом."]}]},
+      {day:"Четверг",cal:"1590 ккал",meals:[{type:"🌅 Завтрак",name:"Гречка на кефире с семенами льна",kcal:400,b:20,z:12,u:52,ing:["Гречка отварная — 150 г","Кефир 1% — 200 мл","Семена льна — 15 г","Ягоды — 80 г","Мёд — 10 г"],steps:["Отварную гречку выложите в глубокую тарелку.","Залейте холодным кефиром.","Посыпьте льном, добавьте ягоды и мёд. Перемешайте."]},{type:"🍎 Перекус",name:"Яблоко с грецкими орехами",kcal:130,b:3,z:7,u:14,ing:["Яблоко — 150 г","Грецкие орехи — 10 г"],steps:["Нарежьте яблоко дольками. Орехи слегка измельчите. Подавайте вместе."]},{type:"🍽️ Обед",name:"Чечевичный суп-пюре с ржаным хлебом",kcal:560,b:28,z:12,u:82,ing:["Чечевица красная — 100 г","Морковь — 80 г","Лук — 80 г","Картофель — 100 г","Бульон/вода — 500 мл","Хлеб ржаной — 60 г"],steps:["Чечевицу промойте, залейте бульоном, варите 10 мин.","Добавьте нарезанные овощи и специи, варите 15 мин.","Пюрируйте блендером до кремовой текстуры.","Подавайте с подсушенным ржаным хлебом."]},{type:"🌙 Ужин",name:"Скумбрия с кускусом и шпинатом",kcal:500,b:34,z:26,u:32,ing:["Скумбрия филе — 130 г","Кускус сухая — 50 г","Шпинат — 150 г","Лимон — ½ шт.","Оливковое масло — 10 г"],steps:["Рыбу посолите, сбрызните лимоном, запеките 18 мин при 200°C.","Кускус залейте кипятком 1:1, накройте на 5 мин, взрыхлите вилкой.","Шпинат припустите 1-2 мин на сухой сковороде.","Соберите тарелку: рыба, кускус, шпинат."]}]},
+      {day:"Пятница",cal:"1620 ккал",meals:[{type:"🌅 Завтрак",name:"Пшённая каша с тыквой и изюмом",kcal:430,b:16,z:10,u:68,ing:["Пшено — 50 г","Тыква — 150 г","Молоко 1,5% — 150 мл","Изюм — 20 г","Корица — ½ ч.л.","Мёд — 10 г"],steps:["Тыкву нарежьте кубиками. Пшено промойте.","Вскипятите молоко с водой, всыпьте пшено и тыкву.","Варите 25 мин, за 5 мин добавьте изюм и корицу.","Подавайте с мёдом."]},{type:"🍎 Перекус",name:"Греческий йогурт с ягодами",kcal:130,b:12,z:2,u:16,ing:["Йогурт 2% — 150 г","Ягоды — 60 г"],steps:["Выложите йогурт в миску, добавьте ягоды, перемешайте."]},{type:"🍽️ Обед",name:"Овощное рагу с курицей",kcal:580,b:38,z:20,u:52,ing:["Куриное филе — 130 г","Кабачок — 100 г","Перец — 100 г","Баклажан — 100 г","Помидоры в с/с — 100 г","Чеснок — 2 зубчика","Масло — 10 г"],steps:["Нарежьте курицу и овощи кубиками.","Обжарьте курицу 5 мин, добавьте овощи, чеснок и томаты.","Тушите под крышкой 25 мин на слабом огне.","Посыпьте зеленью при подаче."]},{type:"🌙 Ужин",name:"Салат с лососем, киноа и авокадо",kcal:480,b:30,z:28,u:28,ing:["Лосось слабосолёный — 80 г","Киноа отварная — 80 г","Огурец — 80 г","Авокадо — 80 г","Салат листовой — 60 г","Лимонный сок — 1 ст.л.","Масло оливковое — 10 г"],steps:["Отварите киноа. Нарежьте овощи и авокадо кубиками.","Смешайте основу, заправьте лимоном и маслом.","Сверху выложите ломтики лосося, посыпьте кунжутом."]}]},
+      {day:"Суббота",cal:"1600 ккал",meals:[{type:"🌅 Завтрак",name:"Овсяноблин с творожным сыром",kcal:420,b:26,z:18,u:38,ing:["Овсяные хлопья — 40 г","Яйцо — 1 шт.","Молоко — 40 мл","Сыр творожный — 30 г","Огурец — 80 г","Зелень — 5 г"],steps:["Хлопья измельчите в муку, смешайте с яйцом и молоком.","Выпекайте блин на антипригарной сковороде по 2-3 мин с каждой стороны.","Намажьте сыром, выложите огурец и зелень, сверните рулетом."]},{type:"🍎 Перекус",name:"Кефир с отрубями",kcal:140,b:10,z:2,u:20,ing:["Кефир 1% — 250 мл","Отруби овсяные — 20 г"],steps:["Всыпьте отруби в кефир, перемешайте, оставьте на 3 мин для набухания."]},{type:"🍽️ Обед",name:"Бурый рис с курицей и брокколи",kcal:560,b:40,z:14,u:62,ing:["Рис бурый сухой — 70 г","Куриное филе — 130 г","Брокколи — 200 г","Соевый соус — 15 мл","Кунжут — 8 г","Имбирь — 5 г"],steps:["Сварите рис 30-35 мин.","Обжарьте нарезанную курицу 5 мин.","Добавьте брокколи, имбирь, жарьте 6 мин.","Влейте соевый соус, перемешайте. Подавайте с рисом и кунжутом."]},{type:"🌙 Ужин",name:"Кабачки с фаршем индейки под сыром",kcal:480,b:36,z:24,u:28,ing:["Кабачок — 250 г","Фарш индейки — 100 г","Сыр 17% — 30 г","Томатная паста — 20 г","Лук — 40 г","Чеснок — 1 зубчик"],steps:["Кабачок нарежьте кружочками, выложите в форму.","Фарш смешайте с луком, чесноком, томатной пастой.","Выложите фарш на кабачки, посыпьте сыром.","Запекайте 30 мин при 190°C."]}]},
+      {day:"Воскресенье",cal:"1630 ккал",meals:[{type:"🌅 Завтрак",name:"Шоколадный овсяноблин с бананом",kcal:450,b:22,z:16,u:52,ing:["Овсяные хлопья — 40 г","Яйцо — 1 шт.","Какао — 8 г","Молоко — 50 мл","Банан — 100 г","Разрыхлитель — ½ ч.л.","Мёд — 10 г"],steps:["Измельчите овсянку, смешайте с какао, разрыхлителем, яйцом и молоком.","Выпекайте блин по 2-3 мин с каждой стороны.","Полейте мёдом, выложите нарезанный банан."]},{type:"🍎 Перекус",name:"Творог с ягодами",kcal:130,b:14,z:5,u:8,ing:["Творог 5% — 100 г","Ягоды — 60 г"],steps:["Разомните творог, добавьте ягоды, перемешайте."]},{type:"🍽️ Обед",name:"Курица «кармашком» с виноградом и салатом",kcal:570,b:42,z:16,u:52,ing:["Куриная грудка — 150 г","Виноград — 70 г","Огурец — 100 г","Перец — 100 г","Масло — 10 г","Лимонный сок — 1 ч.л."],steps:["Надрежьте грудку, натрите специями, вложите ягоды.","Запеките в фольге 30 мин при 180°C.","Нарежьте овощи, заправьте маслом и лимоном.","Подавайте курицу ломтиками с салатом."]},{type:"🌙 Ужин",name:"Овощная запеканка с яйцом",kcal:480,b:30,z:28,u:30,ing:["Кабачок — 100 г","Цветная капуста — 100 г","Перец — 80 г","Яйца — 2 шт.","Молоко — 40 мл","Сыр — 25 г"],steps:["Овощи нарежьте, припустите 5 мин.","Взбейте яйца с молоком, солью.","Залейте овощи в форме, посыпьте сыром.","Запекайте 25 мин при 180°C."]}]}],
+      w2:[{day:"Понедельник",cal:"1610",meals:[{type:"🌅 Завтрак",name:"Сырники запечённые",kcal:440,b:30,z:14,u:38,ing:["Творог 5% — 180 г","Яйцо — 1 шт.","Мука овсяная — 25 г","Изюм — 20 г","Сметана 10% — 30 г"],steps:["Смешайте творог, яйцо, муку, изюм.","Сформируйте шайбочки, выложите на противень.","Запекайте 25 мин при 180°C. Подавайте со сметаной."]},{type:"🍎 Перекус",name:"Груша и миндаль",kcal:160,b:4,z:9,u:16,ing:["Груша — 150 г","Миндаль — 15 г"],steps:["Нарежьте грушу, подавайте с орехами."]},{type:"🍽️ Обед",name:"Суп с индейкой и перловкой",kcal:560,b:38,z:14,u:54,ing:["Филе индейки — 100 г","Перловка — 50 г","Морковь — 60 г","Лук — 40 г","Картофель — 80 г","Зелень — 10 г"],steps:["Сварите бульон с индейкой 20 мин.","Добавьте промытую перловку, варите 15 мин.","Всыпьте нарезанные овощи, варите до готовности. Посыпьте зеленью."]},{type:"🌙 Ужин",name:"Куриные котлеты на пару со свёклой",kcal:450,b:38,z:18,u:28,ing:["Фарш куриный — 130 г","Лук — 30 г","Свёкла отварная — 150 г","Масло оливковое — 10 г"],steps:["Смешайте фарш с луком, солью, сформируйте котлеты.","Готовьте на пару 20 мин.","Свёклу натрите, заправьте маслом. Подавайте с котлетами."]}]},
+      {day:"Вторник",cal:"1630",meals:[{type:"🌅 Завтрак",name:"Ячневая каша с яблоком",kcal:420,b:14,z:10,u:58,ing:["Ячневая крупа — 50 г","Молоко 1,5% — 200 мл","Яблоко — 100 г","Корица — ½ ч.л."],steps:["Крупу промойте, залейте молоком, варите 15 мин.","Добавьте нарезанное яблоко и корицу, томите 3 мин."]},{type:"🍎 Перекус",name:"Кефир с отрубями",kcal:140,b:10,z:2,u:20,ing:["Кефир 1% — 250 мл","Отруби — 20 г"],steps:["Смешайте, дайте набухнуть 3 мин."]},{type:"🍽️ Обед",name:"Горбуша запечённая с булгуром",kcal:590,b:36,z:22,u:52,ing:["Горбуша — 150 г","Булгур — 60 г","Кабачок — 100 г","Морковь — 50 г","Масло — 10 г"],steps:["Рыбу посолите, сбрызните лимоном, запеките 20 мин при 190°C.","Булгур залейте кипятком 1:2, накройте 10 мин.","Овощи нарежьте, обжарьте 5 мин. Соберите тарелку."]},{type:"🌙 Ужин",name:"Омлет с грибами и шпинатом",kcal:480,b:28,z:28,u:20,ing:["Яйца — 2 шт.","Шампиньоны — 100 г","Шпинат — 60 г","Сыр фета — 30 г","Молоко — 30 мл"],steps:["Грибы нарежьте, обжарьте 5 мин.","Взбейте яйца с молоком, залейте грибы и шпинат.","Томите под крышкой 6 мин, посыпьте фетой."]}]},
+      {day:"Среда",cal:"1600",meals:[{type:"🌅 Завтрак",name:"Творог с зеленью и хлебцами",kcal:410,b:28,z:12,u:34,ing:["Творог 5% — 150 г","Огурец — 50 г","Укроп — 10 г","Хлебцы ржаные — 3 шт."],steps:["Разомните творог, смешайте с нарезанным огурцом и укропом.","Подавайте с хлебцами."]},{type:"🍎 Перекус",name:"Апельсин и грецкие орехи",kcal:140,b:3,z:8,u:18,ing:["Апельсин — 150 г","Грецкие орехи — 12 г"],steps:["Очистите апельсин, разделите на дольки. Подавайте с орехами."]},{type:"🍽️ Обед",name:"Рагу из кролика с фасолью",kcal:570,b:40,z:16,u:52,ing:["Кролик — 120 г","Фасоль отварная — 80 г","Морковь — 60 г","Лук — 50 г","Томаты — 100 г"],steps:["Обжарьте кролика 5 мин, добавьте лук и морковь.","Влейте томаты, тушите 15 мин.","Добавьте фасоль, тушите ещё 10 мин до мягкости мяса."]},{type:"🌙 Ужин",name:"Салат с тунцом и яйцом",kcal:480,b:34,z:24,u:18,ing:["Тунец в с/с — 90 г","Яйцо варёное — 1 шт.","Огурец — 80 г","Салат — 50 г","Йогурт — 40 г"],steps:["Нарежьте овощи и яйцо.","Смешайте с тунцом, заправьте йогуртом и лимонным соком."]}]},
+      {day:"Четверг",cal:"1620",meals:[{type:"🌅 Завтрак",name:"Овсянка с тыквой и чиа",kcal:430,b:16,z:14,u:52,ing:["Овсянка — 60 г","Тыква — 100 г","Молоко — 150 мл","Семена чиа — 10 г","Мёд — 10 г"],steps:["Сварите овсянку с тыквой в молоке 10 мин.","Добавьте чиа, перемешайте, дайте постоять 3 мин. Полейте мёдом."]},{type:"🍎 Перекус",name:"Запечённое яблоко с творогом",kcal:150,b:10,z:4,u:22,ing:["Яблоко — 150 г","Творог — 50 г","Корица — ½ ч.л."],steps:["Удалите сердцевину, наполните творогом.","Запеките 15 мин при 180°C, посыпьте корицей."]},{type:"🍽️ Обед",name:"Тефтели куриные в томате с гречкой",kcal:580,b:42,z:16,u:56,ing:["Фарш куриный — 130 г","Гречка — 60 г","Томаты — 100 г","Лук — 40 г","Рис — 20 г (в фарш)"],steps:["Смешайте фарш, рис, лук, соль. Скатайте шарики.","Обжарьте 3 мин, залейте томатами, тушите 20 мин.","Подавайте с отварной гречкой."]},{type:"🌙 Ужин",name:"Баклажаны с индейкой и сыром",kcal:460,b:36,z:22,u:24,ing:["Баклажан — 200 г","Индейка — 100 г","Сыр 17% — 25 г","Чеснок — 1 зубчик"],steps:["Баклажан запеките 15 мин при 200°C.","Обжарьте индейку с чесноком 5 мин.","Выложите на баклажан, посыпьте сыром, запекайте 5 мин."]}]},
+      {day:"Пятница",cal:"1610",meals:[{type:"🌅 Завтрак",name:"Омлет с помидорами и базиликом",kcal:420,b:24,z:22,u:24,ing:["Яйца — 2 шт.","Помидор — 100 г","Базилик — 5 г","Хлеб ц/з — 2 ломтика"],steps:["Взбейте яйца, вылейте на сковороду с помидорами.","Томите 5 мин, посыпьте базиликом. Подавайте с хлебом."]},{type:"🍎 Перекус",name:"Йогурт с мёдом",kcal:140,b:10,z:4,u:18,ing:["Йогурт натуральный — 150 г","Мёд — 15 г"],steps:["Смешайте йогурт с мёдом, подавайте."]},{type:"🍽️ Обед",name:"Уха из трески с овощами",kcal:570,b:34,z:12,u:64,ing:["Треска — 130 г","Картофель — 100 г","Морковь — 60 г","Лук — 40 г","Хлеб ржаной — 60 г"],steps:["Сварите бульон с овощами 15 мин.","Добавьте рыбу, варите 7 мин.","Подавайте с ржаным хлебом и зеленью."]},{type:"🌙 Ужин",name:"Куриная печень с луком и капустой",kcal:480,b:32,z:20,u:28,ing:["Печень куриная — 140 г","Лук — 60 г","Капуста тушёная — 200 г","Масло — 10 г"],steps:["Обжарьте лук 3 мин, добавьте печень, жарьте 6 мин.","Тушите капусту отдельно 10 мин.","Соедините, подавайте горячим."]}]},
+      {day:"Суббота",cal:"1600",meals:[{type:"🌅 Завтрак",name:"Ленивые вареники с ягодами",kcal:430,b:28,z:14,u:38,ing:["Творог — 150 г","Мука овсяная — 25 г","Яйцо — 1 шт.","Ягоды — 80 г","Сметана 10% — 25 г"],steps:["Смешайте творог, муку, яйцо.","Скатайте колбаску, нарежьте шайбочки.","Варите в кипящей воде 3-4 мин после всплытия. Подавайте со сметаной и ягодами."]},{type:"🍎 Перекус",name:"Киви с орехами",kcal:130,b:3,z:7,u:18,ing:["Киви — 2 шт.","Миндаль — 10 г"],steps:["Нарежьте киви, подавайте с орехами."]},{type:"🍽️ Обед",name:"Плов из бурого риса с курицей",kcal:560,b:38,z:14,u:58,ing:["Рис бурый — 60 г","Курица — 120 г","Морковь — 60 г","Лук — 40 г","Специи пловные"],steps:["Обжарьте курицу, добавьте лук и морковь.","Всыпьте рис, залейте водой 1:2, добавьте специи.","Томите под крышкой 35 мин до готовности риса."]},{type:"🌙 Ужин",name:"Котлеты из хека с тушёной капустой",kcal:480,b:34,z:18,u:30,ing:["Хек филе — 140 г","Лук — 30 г","Капуста — 200 г","Яйцо — ½ шт."],steps:["Измельчите рыбу с луком и яйцом, сформируйте котлеты.","Запеките 20 мин при 190°C.","Капусту тушите с водой и маслом 15 мин."]}]},
+      {day:"Воскресенье",cal:"1630",meals:[{type:"🌅 Завтрак",name:"Овсяные блинчики с творогом",kcal:440,b:26,z:16,u:40,ing:["Овсяная мука — 40 г","Яйцо — 1 шт.","Молоко — 60 мл","Творог — 60 г","Ягоды — 50 г"],steps:["Смешайте муку, яйцо, молоко. Выпекайте блины.","Намажьте творогом, добавьте ягоды, сверните."]},{type:"🍎 Перекус",name:"Морковь с хумусом",kcal:140,b:5,z:8,u:14,ing:["Морковь — 150 г","Хумус — 40 г"],steps:["Нарежьте морковь соломкой, макайте в хумус."]},{type:"🍽️ Обед",name:"Говядина с черносливом и киноа",kcal:580,b:34,z:20,u:50,ing:["Говядина — 110 г","Киноа — 60 г","Чернослив — 30 г","Морковь — 50 г","Лук — 40 г"],steps:["Обжарьте говядину, добавьте лук, морковь, чернослив.","Тушите 40 мин с водой до мягкости.","Подавайте с отварной киноа."]},{type:"🌙 Ужин",name:"Запеканка из цветной капусты с фаршем",kcal:470,b:32,z:22,u:22,ing:["Цветная капуста — 200 г","Фарш индейки — 90 г","Яйцо — 1 шт.","Сыр — 20 г"],steps:["Отварите капусту 5 мин, разберите.","Обжарьте фарш, смешайте с капустой и яйцом.","Запеките 20 мин при 190°C, посыпьте сыром."]}]}],
+      w3:[{day:"Понедельник",cal:"1610",meals:[{type:"🌅 Завтрак",name:"Гречка с грибами и луком",kcal:410,b:16,z:12,u:50,ing:["Гречка — 60 г","Шампиньоны — 100 г","Лук — 50 г","Масло — 10 г"],steps:["Сварите гречку.","Обжарьте лук и грибы 7 мин.","Смешайте с кашей."]},{type:"🍎 Перекус",name:"Творог с ягодами",kcal:150,b:16,z:5,u:10,ing:["Творог 5% — 110 г","Ягоды — 60 г"],steps:["Смешайте, подавайте."]},{type:"🍽️ Обед",name:"Суп-пюре из тыквы с курицей",kcal:570,b:34,z:18,u:50,ing:["Тыква — 180 г","Курица — 90 г","Морковь — 50 г","Сливки 10% — 30 мл"],steps:["Отварите тыкву и морковь 15 мин.","Добавьте курицу, варите 10 мин.","Пюрируйте, влейте сливки."]},{type:"🌙 Ужин",name:"Кальмары с овощами",kcal:480,b:32,z:20,u:28,ing:["Кальмар — 140 г","Перец — 80 г","Кабачок — 80 г","Томаты — 60 г","Масло — 10 г"],steps:["Нарежьте кальмары кольцами, овощи кубиками.","Обжарьте овощи 5 мин, добавьте кальмары, томите 3 мин. Посолите."]}]},
+      {day:"Вторник",cal:"1600",meals:[{type:"🌅 Завтрак",name:"Яйцо пашот с авокадо",kcal:400,b:20,z:22,u:20,ing:["Яйца — 2 шт.","Авокадо — 50 г","Хлеб ц/з — 2 ломтика","Лимон — ½ шт."],steps:["Варите яйца 3 мин в кипящей воде с уксусом.","На тосты выложите нарезанное авокадо, полейте лимоном.","Сверху положите яйцо."]},{type:"🍎 Перекус",name:"Груша с миндалём",kcal:150,b:4,z:8,u:18,ing:["Груша — 150 г","Миндаль — 12 г"],steps:["Подавайте нарезанной с орехами."]},{type:"🍽️ Обед",name:"Курица с яблоками и капустой",kcal:560,b:38,z:14,u:50,ing:["Курица — 140 г","Яблоко — 90 г","Капуста — 180 г","Масло — 10 г"],steps:["Обжарьте курицу 5 мин.","Добавьте капусту и яблоко, тушите 20 мин.","Посолите, поперчите."]},{type:"🌙 Ужин",name:"Творожная запеканка с морковью",kcal:490,b:30,z:14,u:44,ing:["Творог — 150 г","Морковь — 60 г","Яйцо — ½ шт.","Манка — 15 г","Изюм — 15 г"],steps:["Натрите морковь, смешайте с остальным.","Выложите в форму, запеките 30 мин при 180°C."]}]},
+      {day:"Среда",cal:"1620",meals:[{type:"🌅 Завтрак",name:"Овсяноблин с лососем",kcal:430,b:28,z:18,u:26,ing:["Овсянка — 40 г","Яйцо — 1 шт.","Лосось — 50 г","Огурец — 50 г"],steps:["Испеките блин из овсянки и яйца.","Намажьте ломтиками лосося и огурца, сверните."]},{type:"🍎 Перекус",name:"Кефир с корицей",kcal:130,b:10,z:3,u:18,ing:["Кефир — 250 мл","Корица — ½ ч.л."],steps:["Смешайте, выпейте."]},{type:"🍽️ Обед",name:"Индейка с чечевицей",kcal:580,b:40,z:16,u:54,ing:["Индейка — 120 г","Чечевица — 60 г","Морковь — 60 г","Сельдерей — 40 г"],steps:["Сварите чечевицу 15 мин.","Обжарьте индейку с овощами 7 мин.","Соедините, потушите 10 мин."]},{type:"🌙 Ужин",name:"Рагу с фасолью и яйцом",kcal:480,b:24,z:18,u:46,ing:["Фасоль — 90 г","Кабачок — 80 г","Перец — 60 г","Яйцо — 1 шт.","Масло — 10 г"],steps:["Тушите овощи 10 мин.","Добавьте фасоль и томат, варите 5 мин.","Сверху вбейте яйцо, накройте крышкой до готовности белка."]}]},
+      {day:"Четверг",cal:"1590",meals:[{type:"🌅 Завтрак",name:"Пшено с курагой и орехами",kcal:420,b:14,z:14,u:52,ing:["Пшено — 50 г","Курага — 25 г","Грецкие орехи — 15 г","Молоко — 150 мл"],steps:["Сварите пшено в молоке 20 мин.","Добавьте нарезанную курагу и орехи."]},{type:"🍎 Перекус",name:"Яблоко с орехами",kcal:140,b:3,z:8,u:16,ing:["Яблоко — 150 г","Грецкие орехи — 12 г"],steps:["Нарежьте, подавайте."]},{type:"🍽️ Обед",name:"Рыбный суп с пшеном",kcal:560,b:32,z:14,u:58,ing:["Минтай — 120 г","Пшено — 40 г","Картофель — 80 г","Морковь — 50 г"],steps:["Сварите бульон с овощами 10 мин.","Добавьте пшено и рыбу, варите 12 мин."]},{type:"🌙 Ужин",name:"Куриные сердечки с гречкой",kcal:470,b:34,z:20,u:38,ing:["Сердечки — 130 г","Гречка — 80 г","Лук — 50 г","Морковь — 40 г"],steps:["Обжарьте сердечки с луком и морковью 10 мин.","Тушите с водой под крышкой 25 мин.","Подавайте с гречкой."]}]},
+      {day:"Пятница",cal:"1610",meals:[{type:"🌅 Завтрак",name:"Творожный смузи с отрубями",kcal:410,b:28,z:10,u:40,ing:["Творог — 100 г","Ягоды — 80 г","Молоко — 100 мл","Отруби — 15 г","Хлебец — 1 шт."],steps:["Взбейте творог, ягоды и молоко.","Добавьте отруби, перемешайте. Ешьте с хлебцем."]},{type:"🍎 Перекус",name:"Мандарины с миндалём",kcal:140,b:4,z:7,u:14,ing:["Мандарины — 2 шт.","Миндаль — 12 г"],steps:["Очистите, подавайте с орехами."]},{type:"🍽️ Обед",name:"Говяжий гуляш с перловкой",kcal:580,b:34,z:18,u:54,ing:["Говядина — 100 г","Перловка — 60 г","Лук — 50 г","Томат — 80 г"],steps:["Обжарьте говядину, добавьте лук и томат.","Тушите 40 мин.","Подавайте с перловкой."]},{type:"🌙 Ужин",name:"Скумбрия с брокколи",kcal:480,b:32,z:26,u:20,ing:["Скумбрия — 120 г","Брокколи — 200 г","Лимон — ½ шт.","Масло — 10 г"],steps:["Запеките рыбу и брокколи 20 мин при 190°C с лимоном и маслом."]}]},
+      {day:"Суббота",cal:"1600",meals:[{type:"🌅 Завтрак",name:"Омлет с кабачком и сыром",kcal:420,b:26,z:22,u:20,ing:["Яйца — 2 шт.","Кабачок — 90 г","Сыр — 25 г","Молоко — 30 мл"],steps:["Натрите кабачок, отожмите.","Взбейте с яйцами и молоком, вылейте на сковороду.","Томите 5 мин, посыпьте сыром."]},{type:"🍎 Перекус",name:"Йогурт с ягодами",kcal:130,b:12,z:4,u:12,ing:["Йогурт — 130 г","Ягоды — 50 г"],steps:["Смешайте, подавайте."]},{type:"🍽️ Обед",name:"Курица с овощами в духовке",kcal:560,b:38,z:16,u:46,ing:["Курица — 130 г","Баклажан — 80 г","Перец — 80 г","Томаты — 80 г","Масло — 10 г"],steps:["Нарежьте всё кубиками, смешайте с маслом.","Запекайте 30 мин при 190°C."]},{type:"🌙 Ужин",name:"Салат с креветками и авокадо",kcal:490,b:30,z:24,u:20,ing:["Креветки — 110 г","Авокадо — 60 г","Огурец — 70 г","Йогурт — 30 г"],steps:["Отварите креветки 3 мин.","Нарежьте овощи и авокадо.","Заправьте йогуртом, смешайте."]}]},
+      {day:"Воскресенье",cal:"1630",meals:[{type:"🌅 Завтрак",name:"Блинчики ц/з с творогом",kcal:440,b:28,z:16,u:38,ing:["Мука ц/з — 40 г","Яйцо — 1 шт.","Молоко — 70 мл","Творог — 60 г","Ягоды — 40 г"],steps:["Испеките тонкие блины.","Намажьте творогом, добавьте ягоды, сверните."]},{type:"🍎 Перекус",name:"Кефир с льном",kcal:130,b:10,z:5,u:10,ing:["Кефир — 200 мл","Лён молотый — 15 г"],steps:["Смешайте, выпейте."]},{type:"🍽️ Обед",name:"Утиная грудка с яблоками и киноа",kcal:580,b:34,z:22,u:44,ing:["Утка без кожи — 110 г","Киноа — 60 г","Яблоко — 70 г","Капуста — 100 г"],steps:["Обжарьте утку 5 мин с каждой стороны.","Добавьте яблоко и капусту, тушите 15 мин.","Подавайте с киноа."]},{type:"🌙 Ужин",name:"Запеканка с индейкой и брокколи",kcal:480,b:36,z:22,u:22,ing:["Индейка — 100 г","Брокколи — 150 г","Яйцо — 1 шт.","Сыр — 25 г"],steps:["Смешайте отварную брокколи, обжаренную индейку и яйцо.","Запеките 20 мин при 180°C с сыром."]}]}],
+      w4:[{day:"Понедельник",cal:"1600",meals:[{type:"🌅 Завтрак",name:"Овсянка с бананом и арахисовой пастой",kcal:430,b:16,z:14,u:50,ing:["Овсянка — 60 г","Банан — 60 г","Арахисовая паста — 15 г","Молоко — 150 мл"],steps:["Сварите овсянку на молоке.","Добавьте нарезанный банан и пасту, перемешайте."]},{type:"🍎 Перекус",name:"Творог",kcal:130,b:16,z:4,u:6,ing:["Творог 5% — 100 г"],steps:["Подавайте свежим."]},{type:"🍽️ Обед",name:"Суп с фрикадельками из индейки",kcal:570,b:34,z:16,u:54,ing:["Фарш индейки — 100 г","Морковь — 60 г","Кабачок — 80 г","Картофель — 70 г"],steps:["Скатайте шарики из фарша.","В кипящую воду опустите картофель и морковь, варите 10 мин.","Добавьте фрикадельки и кабачок, варите 15 мин."]},{type:"🌙 Ужин",name:"Треска с картофелем",kcal:470,b:34,z:16,u:38,ing:["Треска — 140 г","Картофель — 120 г","Зелень — 10 г","Масло — 10 г"],steps:["Картофель запеките дольками 25 мин при 200°C.","Рыбу запеките рядом 20 мин.","Посыпьте зеленью, сбрызните маслом."]}]},
+      {day:"Вторник",cal:"1620",meals:[{type:"🌅 Завтрак",name:"Сырники с изюмом",kcal:440,b:28,z:14,u:36,ing:["Творог — 160 г","Яйцо — ½ шт.","Мука — 20 г","Изюм — 20 г","Сметана — 25 г"],steps:["Смешайте ингредиенты, сформируйте сырники.","Обжарьте на антипригарной сковороде по 3 мин или запеките 20 мин.","Подавайте со сметаной."]},{type:"🍎 Перекус",name:"Запечённое яблоко",kcal:130,b:2,z:1,u:26,ing:["Яблоко — 150 г","Корица"],steps:["Запеките 15 мин при 180°C с корицей."]},{type:"🍽️ Обед",name:"Курица с булгуром по-восточному",kcal:580,b:38,z:16,u:54,ing:["Курица — 120 г","Булгур — 60 г","Перец — 70 г","Морковь — 50 г","Соевый соус — 15 мл"],steps:["Обжарьте курицу с овощами 7 мин.","Добавьте соевый соус и отварной булгур, перемешайте."]},{type:"🌙 Ужин",name:"Омлет с брокколи и фетой",kcal:470,b:28,z:28,u:18,ing:["Яйца — 2 шт.","Брокколи — 110 г","Фета — 30 г","Молоко — 30 мл"],steps:["Брокколи отварите 3 мин.","Залейте взбитыми яйцами, томите 5 мин.","Посыпьте фетой."]}]},
+      {day:"Среда",cal:"1600",meals:[{type:"🌅 Завтрак",name:"Гречка на кефире с льном",kcal:410,b:20,z:12,u:44,ing:["Гречка — 130 г","Кефир — 200 мл","Лён — 15 г","Ягоды — 60 г"],steps:["Залейте гречку кефиром, добавьте лён и ягоды."]},{type:"🍎 Перекус",name:"Апельсин с миндалём",kcal:130,b:3,z:6,u:14,ing:["Апельсин — 140 г","Миндаль — 10 г"],steps:["Подавайте нарезанным с орехами."]},{type:"🍽️ Обед",name:"Говядина с нутом",kcal:570,b:36,z:18,u:52,ing:["Говядина — 100 г","Нут — 70 г","Морковь — 60 г","Лук — 40 г","Томаты — 80 г"],steps:["Тушите говядину с овощами 35 мин.","Добавьте нут и томаты, варите 10 мин."]},{type:"🌙 Ужин",name:"Салат с курицей и яйцом",kcal:490,b:36,z:22,u:16,ing:["Курица отварная — 110 г","Яйцо — 1 шт.","Огурец — 80 г","Йогурт — 30 г"],steps:["Нарежьте всё кубиками, заправьте йогуртом."]}]},
+      {day:"Четверг",cal:"1620",meals:[{type:"🌅 Завтрак",name:"Овсяноблин с лососем и сыром",kcal:440,b:28,z:20,u:26,ing:["Овсянка — 40 г","Яйцо — 1 шт.","Сыр творожный — 30 г","Лосось — 35 г","Огурец — 35 г"],steps:["Испеките блин, намажьте сыром, выложите рыбу и огурец."]},{type:"🍎 Перекус",name:"Кефир с отрубями",kcal:130,b:10,z:3,u:16,ing:["Кефир — 200 мл","Отруби — 15 г"],steps:["Смешайте, дайте набухнуть."]},{type:"🍽️ Обед",name:"Котлеты из горбуши с гречкой",kcal:580,b:38,z:18,u:54,ing:["Горбуша — 130 г","Лук — 30 г","Гречка — 80 г","Масло — 10 г"],steps:["Измельчите рыбу с луком, сформируйте котлеты.","Запеките 20 мин. Подавайте с гречкой."]},{type:"🌙 Ужин",name:"Капуста с индейкой и черносливом",kcal:470,b:32,z:18,u:38,ing:["Индейка — 110 г","Капуста — 200 г","Чернослив — 25 г","Морковь — 40 г"],steps:["Обжарьте индейку, добавьте капусту и морковь.","Тушите 20 мин, добавьте чернослив, томите 5 мин."]}]},
+      {day:"Пятница",cal:"1600",meals:[{type:"🌅 Завтрак",name:"Ячневая каша с тыквой",kcal:420,b:16,z:12,u:50,ing:["Ячневая крупа — 50 г","Тыква — 120 г","Молоко — 150 мл","Семечки — 10 г"],steps:["Варите крупу с тыквой в молоке 15 мин.","Посыпьте семечками."]},{type:"🍎 Перекус",name:"Груша с грецкими орехами",kcal:140,b:3,z:8,u:16,ing:["Груша — 150 г","Орехи — 12 г"],steps:["Подавайте нарезанной."]},{type:"🍽️ Обед",name:"Куриный суп с лапшой",kcal:570,b:36,z:14,u:56,ing:["Курица — 100 г","Лапша ц/з — 40 г","Морковь — 50 г","Лук — 40 г"],steps:["Сварите бульон с курицей 20 мин.","Добавьте овощи, варите 10 мин.","Всыпьте лапшу, варите 5 мин."]},{type:"🌙 Ужин",name:"Кабачки с фаршем и томатами",kcal:470,b:34,z:22,u:24,ing:["Кабачок — 200 г","Фарш индейки — 100 г","Томаты — 90 г","Сыр — 20 г"],steps:["Нарежьте кабачки, выложите фарш и томаты.","Запеките 25 мин при 190°C с сыром."]}]},
+      {day:"Суббота",cal:"1600",meals:[{type:"🌅 Завтрак",name:"Творожная запеканка с яблоком",kcal:430,b:30,z:14,u:36,ing:["Творог — 150 г","Яблоко — 90 г","Яйцо — ½ шт.","Манка — 15 г"],steps:["Смешайте, запеките 30 мин при 180°C."]},{type:"🍎 Перекус",name:"Киви с миндалём",kcal:130,b:3,z:6,u:16,ing:["Киви — 2 шт.","Миндаль — 10 г"],steps:["Подавайте."]},{type:"🍽️ Обед",name:"Плов с кроликом",kcal:560,b:36,z:14,u:54,ing:["Кролик — 120 г","Рис бурый — 70 г","Морковь — 70 г","Лук — 40 г"],steps:["Обжарьте кролика с овощами.","Добавьте рис и воду, томите 35 мин."]},{type:"🌙 Ужин",name:"Хек в фольге с овощами",kcal:480,b:32,z:20,u:28,ing:["Хек — 140 г","Кабачок — 90 г","Перец — 80 г","Томаты — 70 г","Лимон — ½ шт."],steps:["Выложите рыбу и овощи на фольгу.","Сбрызните лимоном, заверните, запеките 25 мин при 190°C."]}]},
+      {day:"Воскресенье",cal:"1630",meals:[{type:"🌅 Завтрак",name:"Омлет со шпинатом и сыром",kcal:440,b:28,z:24,u:16,ing:["Яйца — 2 шт.","Шпинат — 60 г","Помидор — 70 г","Сыр — 25 г","Молоко — 30 мл"],steps:["Взбейте яйца с молоком, вылейте на шпинат и томаты.","Томите 5 мин, посыпьте сыром."]},{type:"🍎 Перекус",name:"Творог с ягодами",kcal:130,b:14,z:4,u:10,ing:["Творог — 100 г","Ягоды — 50 г"],steps:["Смешайте."]},{type:"🍽️ Обед",name:"Говядина с фасолью",kcal:580,b:38,z:18,u:48,ing:["Говядина — 100 г","Фасоль — 80 г","Морковь — 60 г","Лук — 40 г","Томаты — 80 г"],steps:["Тушите мясо с овощами 40 мин.","Добавьте фасоль и томаты, варите 10 мин."]},{type:"🌙 Ужин",name:"Салат с тунцом и огурцом",kcal:480,b:34,z:24,u:16,ing:["Тунец — 100 г","Яйцо — 1 шт.","Огурец — 90 г","Йогурт — 30 г"],steps:["Нарежьте, смешайте с тунцом, заправьте йогуртом."]}]}]
+    };
+
+    function renderWeek(weekKey, containerId) {
+      const container = document.getElementById(containerId);
+      const data = menuData[weekKey];
+      if(!data) return;
+      container.innerHTML = '';
+      data.forEach(day => {
+        const card = document.createElement('div');
+        card.className = 'day-card';
+        let mealsHTML = '';
+        day.meals.forEach(m => {
+          mealsHTML += `<div class="meal"><div class="meal-header"><div class="meal-name">${m.type}: ${m.name}</div><div class="kbzhu"><span class="k">${m.kcal} ккал</span><span class="b">Б${m.b}г</span><span class="z">Ж${m.z}г</span><span class="u">У${m.u}г</span></div></div><div class="recipe-block"><div class="ing-title">📝 Ингредиенты:</div><div class="ingredients"><ul>${m.ing.map(i=>`<li>${i}</li>`).join('')}</ul></div><div class="ing-title" style="margin-top:0.5rem">👨‍🍳 Приготовление:</div><div class="steps"><ol>${m.steps.map(s=>`<li>${s}</li>`).join('')}</ol></div></div></div>`;
+        });
+        card.innerHTML = `<div class="day-header"><div class="day-title">${day.day}</div><div class="day-cal">~${day.cal}</div></div>${mealsHTML}`;
+        container.appendChild(card);
+      });
+    }
+
+    document.querySelectorAll('.week-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const targetId = `week-${btn.dataset.week}`;
+        document.querySelectorAll('.week-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('.week-content').forEach(c => c.classList.remove('active'));
+        document.getElementById(targetId).classList.add('active');
+        if(window.innerWidth < 768) document.getElementById(targetId).scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+    const STORAGE_KEY = 'dietDiary_v2';
+    let diaryData = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    function initDiary() { document.getElementById('entryDate').valueAsDate = new Date(); renderHistory(); }
+    function saveEntry() {
+      const date = document.getElementById('entryDate').value;
+      const weight = parseFloat(document.getElementById('weight').value);
+      if(!date || !weight) { showNotification('⚠️ Заполните дату и вес!','#f59e0b'); return; }
+      const entry = { id: Date.now(), date, weight, waist: getVal('waist'), hips: getVal('hips'), calories: getVal('calories'), abdomen: getVal('abdomen'), calves: getVal('calves'), chest: getVal('chest'), notes: document.getElementById('notes').value.trim() };
+      diaryData.unshift(entry);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(diaryData));
+      ['weight','waist','hips','calories','abdomen','calves','chest','notes'].forEach(id => document.getElementById(id).value = '');
+      renderHistory(); showNotification('✅ Запись сохранена!','#10b981');
+    }
+    function getVal(id) { const v = parseFloat(document.getElementById(id).value); return isNaN(v) ? null : v; }
+    function renderHistory() {
+      const container = document.getElementById('historyTable');
+      if(diaryData.length === 0) { container.innerHTML = '<p style="text-align:center;color:#94a3b8;padding:2rem">Пока нет записей 📝</p>'; return; }
+      container.innerHTML = diaryData.map(e => `<div class="history-item"><div style="flex:1"><strong>📅 ${formatDate(e.date)}</strong> | ⚖️ ${e.weight} кг${e.waist?` | 📏 Талия:${e.waist}`:''} ${e.hips?` | 🍑 Бёдра:${e.hips}`:''} ${e.abdomen?` | 🌀 Живот:${e.abdomen}`:''} ${e.calves?` | 🦵 Икры:${e.calves}`:''} ${e.chest?` | 🫁 Грудь:${e.chest}`:''} ${e.calories?` | 🔥 ${e.calories} ккал`:''} ${e.notes?`<br><small style="color:#64748b">💬 ${e.notes}</small>`:''}</div><button class="delete-entry" onclick="deleteEntry(${e.id})">🗑️</button></div>`).join('');
+    }
+    function deleteEntry(id) { if(!confirm('Удалить?')) return; diaryData = diaryData.filter(e=>e.id!==id); localStorage.setItem(STORAGE_KEY, JSON.stringify(diaryData)); renderHistory(); }
+    function clearHistory() { if(!confirm('⚠️ Очистить всю историю?')) return; diaryData=[]; localStorage.removeItem(STORAGE_KEY); renderHistory(); showNotification('🗑️ Очищено','#64748b'); }
+    function exportCSV() {
+      if(!diaryData.length) { showNotification('Нет данных','#f59e0b'); return; }
+      const headers = ['Дата','Вес','Талия','Бёдра','Живот','Икры','Грудь','Ккал','Заметки'];
+      const rows = diaryData.map(e => [e.date, e.weight, e.waist||'', e.hips||'', e.abdomen||'', e.calves||'', e.chest||'', e.calories||'', `"${(e.notes||'').replace(/"/g,'""')}"`]);
+      const csv = [headers.join(';'), ...rows.map(r=>r.join(';'))].join('\n');
+      const blob = new Blob(['\ufeff'+csv], {type:'text/csv;charset=utf-8;'});
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `дневник_${new Date().toISOString().split('T')[0]}.csv`; a.click();
+    }
+    function formatDate(d) { return new Date(d).toLocaleDateString('ru-RU'); }
+
+    function calculateBMR() {
+      const g = document.getElementById('calcGender').value, a = parseFloat(document.getElementById('calcAge').value), h = parseFloat(document.getElementById('calcHeight').value), w = parseFloat(document.getElementById('calcWeight').value), act = parseFloat(document.getElementById('calcActivity').value);
+      if(!a||!h||!w) { showNotification('⚠️ Заполните все поля','#f59e0b'); return; }
+      let bmr = 10*w + 6.25*h - 5*a; bmr += (g==='female')?-161:5;
+      const tdee = Math.round(bmr*act), loss = Math.round(tdee-400);
+      document.getElementById('bmrValue').textContent = Math.round(bmr);
+      document.getElementById('tdeeValue').textContent = tdee;
+      document.getElementById('lossValue').textContent = loss;
+      document.getElementById('calcResult').style.display = 'block';
+      document.getElementById('targetCalories').value = loss;
+      showNotification('✅ Расчёт готов!','#10b981');
+    }
+    function calculateMacros() {
+      const cal = parseFloat(document.getElementById('targetCalories').value);
+      if(!cal||cal<1000) { showNotification('⚠️ Введите корректную калорийность','#f59e0b'); return; }
+      const p = Math.round((cal*0.30)/4), f = Math.round((cal*0.25)/9), c = Math.round((cal*0.45)/4);
+      document.getElementById('proteinValue').textContent = p+' г'; document.getElementById('fatValue').textContent = f+' г'; document.getElementById('carbsValue').textContent = c+' г';
+      document.getElementById('proteinKcal').textContent = Math.round(cal*0.30); document.getElementById('fatKcal').textContent = Math.round(cal*0.25); document.getElementById('carbsKcal').textContent = Math.round(cal*0.45);
+      document.getElementById('macroResult').style.display = 'block'; showNotification('✅ БЖУ рассчитано!','#10b981');
+    }
+
+    function showNotification(msg, color='#3b82f6') {
+      const n = document.createElement('div'); n.textContent = msg;
+      Object.assign(n.style, {position:'fixed',bottom:'90px',left:'50%',transform:'translateX(-50%)',background:color,color:'white',padding:'0.8rem 1.5rem',borderRadius:'50px',fontWeight:'600',boxShadow:'0 4px 15px rgba(0,0,0,0.2)',zIndex:'9999',transition:'opacity 0.3s'});
+      document.body.appendChild(n); setTimeout(()=>{n.style.opacity='0';setTimeout(()=>n.remove(),300)},2500);
+    }
+
+    let deferredPrompt; const installBtn = document.getElementById('installBtn');
+    window.addEventListener('beforeinstallprompt', (e)=>{e.preventDefault();deferredPrompt=e;installBtn.style.display='block'});
+    async function installApp(){if(deferredPrompt){deferredPrompt.prompt();deferredPrompt=null;installBtn.style.display='none'}}
+    window.addEventListener('appinstalled', ()=>{installBtn.style.display='none'});
+
+    document.addEventListener('DOMContentLoaded', ()=>{
+      ['w1','w2','w3','w4'].forEach((w,i)=>renderWeek(w,`days-w${i+1}`));
+      initDiary();
+    });
+  </script>
+</body>
+</html>
